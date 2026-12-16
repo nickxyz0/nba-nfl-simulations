@@ -14,7 +14,7 @@ import nba_data
 import nba_game_sim as sim
 
 ROOT = Path(__file__).resolve().parent
-os.chdir(ROOT)
+# No os.chdir: every NBA path is absolute, and the hosted site runs this page in the same process as NFL.
 SEASON = nba_data.current_season()
 SIM_CHOICES = [1_000, 5_000, 10_000]
 LOOKAHEAD_DAYS = 4

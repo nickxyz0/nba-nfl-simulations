@@ -1,0 +1,55 @@
+name: Data snapshot for the hosted site
+
+# Prebuilds the NFL and NBA data caches every morning (after the night's games) and publishes them
+# to the `data-latest` release, where the hosted Streamlit app downloads them on start.
+on:
+  schedule:
+    - cron: "0 10 * * *"   # 5 AM Eastern, after late NBA games are final
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - scripts/build_data_snapshot.py
+      - .github/workflows/data-snapshot.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-snapshot
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Restore the last snapshot (so only new games are downloaded)
+        run: |
+          mkdir -p previous
+          if gh release download data-latest --dir previous --clobber; then
+            for f in previous/*-data.tar.gz; do tar -xzf "$f"; done
+          else
+            echo "No earlier snapshot yet"
+          fi
+
+      - name: Build caches
+        run: python scripts/build_data_snapshot.py nfl nba --out dist --manifest previous/manifest.json
+
+      - name: Publish to the data-latest release
+        if: always()
+        run: |
+          ls -la dist
+          if ! gh release view data-latest >/dev/null 2>&1; then
+            gh release create data-latest --title "Data snapshot (auto)" --notes "Prebuilt data caches for the hosted site. Rebuilt nightly by the data-snapshot workflow." --latest=false
+          fi
+          gh release upload data-latest dist/* --clobber
