@@ -16,6 +16,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
+# Same folder as the old relative "data/nflverse" when run from nfl/, but works from any working directory.
+DATA_DIR = Path(__file__).resolve().parent / "data" / "nflverse"
+
 
 ALIASES = {"LA": "LAR", "WSH": "WAS", "AZ": "ARI", "OAK": "LV", "SD": "LAC"}
 OLD_STATS = [
@@ -55,18 +58,18 @@ def cached_csv(url, path, refresh=False):
     return pd.read_csv(path)
 
 
-def load_team_stats(seasons, cache_dir="data/nflverse", refresh=False):
+def load_team_stats(seasons, cache_dir=DATA_DIR, refresh=False):
     return pd.concat([
         cached_csv(TEAM_URL.format(season=s), Path(cache_dir) / f"team_stats_{s}.csv", refresh)
         for s in seasons
     ], ignore_index=True)
 
 
-def load_schedule(cache_dir="data/nflverse", refresh=False):
+def load_schedule(cache_dir=DATA_DIR, refresh=False):
     return cached_csv(SCHEDULE_URL, Path(cache_dir) / "schedule.csv", refresh)
 
 
-def load_player_stats(seasons, cache_dir="data/nflverse", refresh=False):
+def load_player_stats(seasons, cache_dir=DATA_DIR, refresh=False):
     return pd.concat([
         cached_csv(PLAYER_URL.format(season=s), Path(cache_dir) / f"player_stats_{s}.csv", refresh)
         for s in seasons

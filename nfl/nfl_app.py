@@ -12,7 +12,7 @@ import nfl_model_pipeline as nfl
 import nfl_game_sim as sim
 
 ROOT = Path(__file__).resolve().parent
-os.chdir(ROOT)
+# No os.chdir: data paths are absolute, and the hosted site runs this page in the same process as NBA.
 CONFIG = json.loads((ROOT / "nfl_weekly_config.json").read_text())
 MODEL = ROOT / CONFIG["model_path"]
 SEASON = CONFIG["season"]
@@ -204,7 +204,9 @@ if preview and preview["game_id"] == game_id:
         st.dataframe(pd.Series(preview["features"], name="Input value").rename_axis("Feature").to_frame(), width="stretch")
         st.caption(f"Season averages use {SEASON} Weeks 1–{WEEK - 1} only. Elo carries historical team strength; QB inputs compare this starter with the team's regular one.")
     destination = ROOT / "prediction_logs" / f"{game_id}.json"
-    if destination.exists():
+    if os.environ.get("SPORTS_SITE_PUBLIC"):
+        pass  # saving picks writes to this machine's disk, so it is only offered when running locally
+    elif destination.exists():
         st.success("A prediction for this game is already saved. It will not be overwritten.")
     elif st.button("Save this prediction before kickoff"):
         try:
