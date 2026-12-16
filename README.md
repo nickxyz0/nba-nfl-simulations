@@ -47,7 +47,9 @@ Then follow the README inside `nfl/` or `nba/`. Commands are run from inside tha
   so it never has to fetch a whole season itself. Run it by hand from the Actions tab after big changes.
 - **Python:** the site uses Python 3.11 with the same package versions as `requirements.txt` (`nba_api` is skipped there;
   the app does not use it).
-- **Two apps:** NBA ratings and an NFL simulation together need more than the free tier's 2.7 GB of memory, so deploy
-  the repo twice: one app with the secret `SITE_SPORTS = "nfl"`, one with `SITE_SPORTS = "nba"`. Add
-  `SITE_LINKS = "NBA=<nba app url>"` (and the reverse) so each links to the other. On a host with more memory, leave both unset.
+- **Two apps:** NBA ratings and an NFL simulation together need more than the free tier's 2.7 GB of memory, so the
+  site is two apps from this repo: one with main file `streamlit_app.py` and the secret `SITE_SPORTS = "nfl"`, and one
+  with main file `nba_site.py` (NBA only; Streamlit won't deploy the same file twice). Add
+  `SITE_LINKS = "NBA=<nba app url>"` (and the reverse) so each links to the other. On a host with more memory, use
+  `streamlit_app.py` with no secrets for one app with both tabs.
 - Saving pregame picks is only offered when you run the NFL app locally, since the site's disk is temporary.
