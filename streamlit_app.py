@@ -18,20 +18,30 @@ os.environ["SPORTS_SITE_PUBLIC"] = "1"  # pages hide local-only controls (like s
 
 from webapp import data_snapshot, mobile  # noqa: E402
 
+
+def setting(name):
+    """A Streamlit secret (as set in the Cloud app settings) or, failing that, an environment variable."""
+    try:
+        value = st.secrets.get(name)
+    except Exception:  # no secrets file, e.g. running locally
+        value = None
+    return str(value if value is not None else os.environ.get(name, ""))
+
+
 # One line per sport: (page script, tab title, icon). Add NBA shot charts, NHL, etc. here.
 SPORTS = {
     "nfl": ("nfl/nfl_app.py", "NFL", "🏈"),
     "nba": ("nba/nba_app.py", "NBA", "🏀"),
 }
 # On Streamlit's free tier (2.7 GB) NBA and NFL together don't fit in memory, so the site runs as two apps from
-# this repo. Each sets SITE_SPORTS (a top-level Streamlit secret, which is also an env var), e.g. "nfl", and
+# this repo. Each sets SITE_SPORTS (a top-level Streamlit secret or env var), e.g. "nfl", and
 # SITE_LINKS, e.g. "NBA=https://your-nba-app.streamlit.app", to link to the other. Unset, every sport is served.
-wanted = [key.strip() for key in os.environ.get("SITE_SPORTS", "").split(",") if key.strip() in SPORTS] or list(SPORTS)
+wanted = [key.strip() for key in setting("SITE_SPORTS").split(",") if key.strip() in SPORTS] or list(SPORTS)
 PAGES = {key: st.Page(SPORTS[key][0], title=SPORTS[key][1], icon=SPORTS[key][2], url_path=key,
                       default=index == 0) for index, key in enumerate(wanted)}
 
 page = st.navigation(list(PAGES.values()), position="top")
-links = [item.split("=", 1) for item in os.environ.get("SITE_LINKS", "").split(",") if "=" in item]
+links = [item.split("=", 1) for item in setting("SITE_LINKS").split(",") if "=" in item]
 if links:
     st.markdown(" · ".join(f"[{label.strip()} →]({url.strip()})" for label, url in links))
 sport = next(key for key, value in PAGES.items() if value is page)
