@@ -23,13 +23,17 @@ SPORTS = {
     "nfl": ("nfl/nfl_app.py", "NFL", "🏈"),
     "nba": ("nba/nba_app.py", "NBA", "🏀"),
 }
-# Optional: set SITE_SPORTS (an env var or a top-level Streamlit secret), e.g. "nba", to serve only some
-# sports from this deployment. Useful for running NBA and NFL as two apps if one hits the memory cap.
+# On Streamlit's free tier (2.7 GB) NBA and NFL together don't fit in memory, so the site runs as two apps from
+# this repo. Each sets SITE_SPORTS (a top-level Streamlit secret, which is also an env var), e.g. "nfl", and
+# SITE_LINKS, e.g. "NBA=https://your-nba-app.streamlit.app", to link to the other. Unset, every sport is served.
 wanted = [key.strip() for key in os.environ.get("SITE_SPORTS", "").split(",") if key.strip() in SPORTS] or list(SPORTS)
 PAGES = {key: st.Page(SPORTS[key][0], title=SPORTS[key][1], icon=SPORTS[key][2], url_path=key,
                       default=index == 0) for index, key in enumerate(wanted)}
 
 page = st.navigation(list(PAGES.values()), position="top")
+links = [item.split("=", 1) for item in os.environ.get("SITE_LINKS", "").split(",") if "=" in item]
+if links:
+    st.markdown(" · ".join(f"[{label.strip()} →]({url.strip()})" for label, url in links))
 sport = next(key for key, value in PAGES.items() if value is page)
 
 with st.spinner("Loading the latest game data…"):
