@@ -1071,7 +1071,7 @@ class _Game:
                    box=[[[int(round(r[0])), *(int(v) for v in r[1:8]), int(r[8] + r[9]), *(int(v) for v in r[10:])]
                          for r in self.stats[k]] for k in (0, 1)])
         if zone is not None:
-            row["spot"] = _shot_spot(zone, random.Random(len(self.log) * 7919 + self.score[0] * 31 + self.score[1]))
+            row["spot"] = _shot_spot(zone, random.Random(int(len(self.log) * 7919 + self.score[0] * 31 + self.score[1])))
         self.log.append(row)
 
     def name(self, side, i):
