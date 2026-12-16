@@ -22,3 +22,7 @@ archive/
 # nightly betting prop sheets (kept locally)
 nba/output/cheat_sheets/
 nfl/output/cheat_sheets/
+
+# hosted-site snapshot build output
+dist/
+previous/

@@ -34,3 +34,19 @@ python3.9 -m venv .venv
 ```
 
 Then follow the README inside `nfl/` or `nba/`. Commands are run from inside that project's folder.
+
+## The hosted site
+
+`streamlit_app.py` puts every sport in one Streamlit app, with one tab per sport, for hosting on
+[Streamlit Community Cloud](https://share.streamlit.io) (free). The local launchers still work exactly as before.
+
+- **Run it locally:** `.venv/bin/streamlit run streamlit_app.py`
+- **Add a sport or tab:** write a page script (like `nba/nba_app.py`) and add one line to `SPORTS` in `streamlit_app.py`.
+- **Data:** the `Data snapshot` GitHub Action (`.github/workflows/data-snapshot.yml`) rebuilds the NFL and NBA data
+  caches every morning at 5 AM Eastern and publishes them to the `data-latest` release. The site downloads them on start,
+  so it never has to fetch a whole season itself. Run it by hand from the Actions tab after big changes.
+- **Python:** the site uses Python 3.11 with the same package versions as `requirements.txt` (`nba_api` is skipped there;
+  the app does not use it).
+- **Two apps instead of one:** if the site hits the free memory limit, deploy the repo twice and set the secret
+  `SITE_SPORTS = "nfl"` on one and `SITE_SPORTS = "nba"` on the other.
+- Saving pregame picks is only offered when you run the NFL app locally, since the site's disk is temporary.

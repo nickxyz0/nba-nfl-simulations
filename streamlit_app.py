@@ -1,0 +1,42 @@
+"""The public site: every sport in one Streamlit app, one tab per page.
+
+Run locally with `streamlit run streamlit_app.py`. Streamlit Community Cloud uses this file as the
+entry point. Each sport's page is its own script (nfl/nfl_app.py, nba/nba_app.py), unchanged in
+what it predicts; to add a sport, write its page script and add one st.Page line below.
+"""
+from pathlib import Path
+import os
+import sys
+
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parent
+for folder in ("nfl", "nba"):
+    if str(ROOT / folder) not in sys.path:
+        sys.path.insert(0, str(ROOT / folder))  # the page scripts import their modules by bare name
+os.environ["SPORTS_SITE_PUBLIC"] = "1"  # pages hide local-only controls (like saving picks) on the site
+
+from webapp import data_snapshot, mobile  # noqa: E402
+
+# One line per sport: (page script, tab title, icon). Add NBA shot charts, NHL, etc. here.
+SPORTS = {
+    "nfl": ("nfl/nfl_app.py", "NFL", "🏈"),
+    "nba": ("nba/nba_app.py", "NBA", "🏀"),
+}
+# Optional: set SITE_SPORTS (an env var or a top-level Streamlit secret), e.g. "nba", to serve only some
+# sports from this deployment. Useful for running NBA and NFL as two apps if one hits the memory cap.
+wanted = [key.strip() for key in os.environ.get("SITE_SPORTS", "").split(",") if key.strip() in SPORTS] or list(SPORTS)
+PAGES = {key: st.Page(SPORTS[key][0], title=SPORTS[key][1], icon=SPORTS[key][2], url_path=key,
+                      default=index == 0) for index, key in enumerate(wanted)}
+
+page = st.navigation(list(PAGES.values()), position="top")
+sport = next(key for key, value in PAGES.items() if value is page)
+
+with st.spinner("Loading the latest game data…"):
+    try:
+        data_snapshot.ensure(sport)  # cheap after the first visit: checks GitHub at most every few hours
+    except Exception as exc:  # never block the page on the snapshot; the loaders can fetch on their own
+        st.toast(f"Using live downloads ({type(exc).__name__}).")
+
+mobile.apply(replay_phone_height={"nfl": 1720, "nba": 760}.get(sport))
+page.run()
