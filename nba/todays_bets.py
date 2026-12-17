@@ -56,11 +56,16 @@ def injury_report(event_id):
 
 
 def game_setup(league, team, ruled_out):
-    """Players and starters exactly as the game page defaults them: the 10-man rotation minus anyone ruled Out,
-    and the most frequent recent starters."""
+    """Players and starters as the game page defaults them: the 10-man rotation minus anyone ruled Out (topped
+    up to the 8 the sim needs from the rest of the roster), and the most frequent recent starters."""
     everyone, _ = sim.team_roster(league, team, recent_games=10)
     rotation = sim.rotation_players(league, team)
     available = [k for k in rotation if k not in ruled_out]
+    for k in everyone:  # with several players out, fill to 8 from the rest of the roster by recent minutes
+        if len(available) >= 8:
+            break
+        if k not in ruled_out and k not in available:
+            available.append(k)
     out = [k for k in everyone if k not in available]
     players, starters = sim.team_roster(league, team, out=out, recent_games=10)
     players = [k for k in players if k in available]
