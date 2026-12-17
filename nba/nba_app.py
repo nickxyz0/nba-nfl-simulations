@@ -10,6 +10,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+import bets_page
 import nba_data
 import nba_game_sim as sim
 
@@ -116,6 +117,9 @@ try:
 except Exception as exc:
     st.error(f"Could not build ratings: {exc}. Run Refresh data, then reload.")
     st.stop()
+
+bets_page.render(league)
+st.divider()
 
 try:
     games = upcoming_games()
